@@ -1,0 +1,119 @@
+<!-- index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Direct Market Access - Home</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f8fafc; }
+    header, footer { background: #1e293b; color: #fff; padding: 1rem; text-align: center; }
+    .hero { background: #22c55e; color: #fff; padding: 2rem 1rem; text-align: center; }
+    .search-bar { margin: 1rem auto; max-width: 400px; display: flex; }
+    .search-bar input { flex: 1; padding: 0.5rem; border: 1px solid #ccc; border-radius: 4px 0 0 4px; }
+    .search-bar button { padding: 0.5rem 1rem; border: none; background: #22c55e; color: #fff; border-radius: 0 4px 4px 0; cursor: pointer; }
+    .filters { margin: 1rem auto; max-width: 400px; display: flex; gap: 1rem; }
+    .filters select { padding: 0.5rem; border-radius: 4px; }
+    .products { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; padding: 1rem; }
+    .card { background: #fff; border-radius: 8px; box-shadow: 0 2px 8px #0001; padding: 1rem; cursor: pointer; transition: box-shadow 0.2s; }
+    .card:hover { box-shadow: 0 4px 16px #0002; }
+    .card img { width: 100%; height: 120px; object-fit: cover; border-radius: 4px; }
+    .card .name { font-weight: bold; margin: 0.5rem 0; }
+    .card .price { color: #22c55e; }
+    .card .location { font-size: 0.9em; color: #64748b; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Farm Direct Connect</h1>
+    <nav>
+      <a href="#" style="color:#fff; margin:0 1rem;">Home</a>
+      <a href="#" style="color:#fff; margin:0 1rem;">About</a>
+      <a href="#" style="color:#fff; margin:0 1rem;">Contact</a>
+    </nav>
+  </header>
+  <div class="hero">
+    <h2>Fresh Produce, Direct from Farmers</h2>
+    <p>Empowering farmers. Connecting communities.</p>
+  </div>
+  <div class="search-bar">
+    <input type="text" id="search" placeholder="Search products...">
+    <button onclick="filterProducts()">Search</button>
+  </div>
+  <div class="filters">
+    <select id="categoryFilter" onchange="filterProducts()">
+      <option value="">All Categories</option>
+      <option value="Vegetable">Vegetable</option>
+      <option value="Fruit">Fruit</option>
+      <option value="Grain">Grain</option>
+    </select>
+    <select id="unitFilter" onchange="filterProducts()">
+      <option value="">All Units</option>
+      <option value="kg">kg</option>
+      <option value="dozen">dozen</option>
+      <option value="litre">litre</option>
+    </select>
+  </div>
+  <div class="products" id="products"></div>
+  <footer>
+    &copy; 2025 Farm Direct Connect. All rights reserved.
+  </footer>
+  <script>
+    // Demo data for localStorage (run once)
+    if (!localStorage.getItem('products')) {
+      localStorage.setItem('products', JSON.stringify([
+        {id:1, name:"Tomatoes", price:30, unit:"kg", category:"Vegetable", location:"Nashik", image:"https://images.unsplash.com/photo-1502741338009-cac2772e18bc?auto=format&fit=crop&w=400&q=80"},
+        {id:2, name:"Bananas", price:40, unit:"dozen", category:"Fruit", location:"Pune", image:"https://images.unsplash.com/photo-1574226516831-e1dff420e8f8?auto=format&fit=crop&w=400&q=80"},
+        {id:3, name:"Wheat", price:25, unit:"kg", category:"Grain", location:"Indore", image:"https://images.unsplash.com/photo-1464983953574-0892a716854b?auto=format&fit=crop&w=400&q=80"},
+      ]));
+    }
+
+    function getProducts() {
+      return JSON.parse(localStorage.getItem('products') || "[]");
+    }
+
+    function renderProducts(products) {
+      const container = document.getElementById('products');
+      container.innerHTML = '';
+      if (products.length === 0) {
+        container.innerHTML = '<p>No products found.</p>';
+        return;
+      }
+      products.forEach(prod => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <img src="${prod.image}" alt="${prod.name}">
+          <div class="name">${prod.name}</div>
+          <div class="price">₹${prod.price} / ${prod.unit}</div>
+          <div class="location">${prod.location}</div>
+        `;
+        card.onclick = () => {
+          window.location.href = `product.html?id=${prod.id}`;
+        };
+        container.appendChild(card);
+      });
+    }
+
+    function filterProducts() {
+      const search = document.getElementById('search').value.toLowerCase();
+      const category = document.getElementById('categoryFilter').value;
+      const unit = document.getElementById('unitFilter').value;
+      let products = getProducts();
+      if (search) {
+        products = products.filter(p => p.name.toLowerCase().includes(search));
+      }
+      if (category) {
+        products = products.filter(p => p.category === category);
+      }
+      if (unit) {
+        products = products.filter(p => p.unit === unit);
+      }
+      renderProducts(products);
+    }
+
+    // Initial render
+    renderProducts(getProducts());
+  </script>
+</body>
+</html>
